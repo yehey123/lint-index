@@ -1,0 +1,432 @@
+owner = "yehey123"
+default_branch = "main"
+
+[[linters]]
+name = "py-lint"
+kind = "core"
+repo = "https://github.com/yehey123/py-lint"
+languages = ["python"]
+gha_workflow = "yehey123/py-lint/.github/workflows/python-gate.yml@main"
+pre_commit_hooks = ["py-lint", "py-lint-ast"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Framework-agnostic Python quality gate with RulePlugin entry-point discovery and ruff orchestration."
+
+  [[linters.rules]]
+  id = "HYG001"
+  severity = "error"
+  summary = "Leftover git merge or AI edit markers"
+
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed inline suppression missing [RULE] or -- reason"
+
+  [[linters.rules]]
+  id = "TYPE001"
+  severity = "error"
+  summary = "Bare # type: ignore without explanatory reason"
+
+  [[linters.rules]]
+  id = "TEST001"
+  severity = "error"
+  summary = "Avoid .call_args[...] subscripting in pytest tests"
+
+  [[linters.rules]]
+  id = "READ001"
+  severity = "warning"
+  summary = "Function exceeds cognitive complexity, LOC, nesting, arg, or local variable budget"
+
+  [[linters.rules]]
+  id = "READ002"
+  severity = "error"
+  summary = "Broad/bare except swallowing exceptions without re-raise or logger.exception"
+
+  [[linters.rules]]
+  id = "ASYNC001"
+  severity = "error"
+  summary = "Unassigned asyncio.create_task() vulnerable to mid-flight GC"
+
+  [[linters.rules]]
+  id = "ASYNC002"
+  severity = "error"
+  summary = "Blocking sync I/O, sleep, or subprocess call directly inside async def"
+
+  [[linters.rules]]
+  id = "ASYNC003"
+  severity = "error"
+  summary = "Deprecated asyncio.get_event_loop() inside async def"
+
+  [[linters.rules]]
+  id = "TIME001"
+  severity = "error"
+  summary = "Naive datetime.now(), datetime.utcnow(), or local date.today()"
+
+  [[linters.rules]]
+  id = "SOLID001"
+  severity = "error"
+  summary = "Configured architectural layer forbidden import violation"
+
+  [[linters.rules]]
+  id = "SOLID004"
+  severity = "error"
+  summary = "Dynamic builtin __import__() call"
+
+  [[linters.rules]]
+  id = "SOLID005"
+  severity = "warning"
+  summary = "Fragile runtime type(x).__name__ == branching"
+
+  [[linters.rules]]
+  id = "SOLID006"
+  severity = "warning"
+  summary = "Duplicated module-level ALL_CAPS constant across modules"
+
+[[linters]]
+name = "py-lint-acid"
+kind = "plugin"
+host = "py-lint"
+pip_spec = "git+https://github.com/yehey123/py-lint-acid.git@main"
+repo = "https://github.com/yehey123/py-lint-acid"
+languages = ["python", "sqlalchemy", "alembic", "fastapi", "postgres", "sqlite"]
+surfaces = ["py-lint-plugin"]
+summary = "SQLAlchemy, Alembic, Postgres, SQLite ACID safety and FastAPI web-DB boundary plugin for py-lint."
+
+  [[linters.rules]]
+  id = "ACID001"
+  severity = "error"
+  summary = "Multiple .commit() calls inside one function (split transaction)"
+
+  [[linters.rules]]
+  id = "ACID002"
+  severity = "error"
+  summary = "Full .rollback() inside a service sharing a caller session (use begin_nested)"
+
+  [[linters.rules]]
+  id = "ACID003"
+  severity = "error"
+  summary = "External HTTP/SMTP/subprocess I/O mixed with DB session mutation"
+
+  [[linters.rules]]
+  id = "ACID004"
+  severity = "warning"
+  summary = "Read-check-modify on state/counter without with_for_update() or atomic UPDATE"
+
+  [[linters.rules]]
+  id = "ACID005"
+  severity = "error"
+  summary = "DB round-trip inside a loop (N+1 query)"
+
+  [[linters.rules]]
+  id = "ACID006"
+  severity = "warning"
+  summary = "Alembic migration missing downgrade() or leaving tenant user_id nullable"
+
+  [[linters.rules]]
+  id = "ACID007"
+  severity = "warning"
+  summary = "Multi-tenant SQLAlchemy model missing user_id column"
+
+  [[linters.rules]]
+  id = "ACID008"
+  severity = "error"
+  summary = "SQLite connect missing WAL/busy_timeout or multiple connections in one function"
+
+  [[linters.rules]]
+  id = "ACID009"
+  severity = "error"
+  summary = "Postgres session-level set_config(..., false) leaking GUC across pooled connections"
+
+  [[linters.rules]]
+  id = "SOLID002"
+  severity = "warning"
+  summary = "Fat route file performing excessive direct DB operations"
+
+  [[linters.rules]]
+  id = "SOLID003"
+  severity = "warning"
+  summary = "ORM model coupled to global config/settings or wall-clock datetime.now()"
+
+[[linters]]
+name = "py-lint-pydantic"
+kind = "plugin"
+host = "py-lint"
+pip_spec = "git+https://github.com/yehey123/py-lint-pydantic.git@main"
+repo = "https://github.com/yehey123/py-lint-pydantic"
+languages = ["python", "pydantic"]
+surfaces = ["py-lint-plugin"]
+summary = "Pydantic v2 hygiene, secret masking, and boundary discipline plugin for py-lint."
+
+  [[linters.rules]]
+  id = "PYD001"
+  severity = "error"
+  summary = "Deprecated Pydantic v1 APIs (class Config, @validator, .parse_obj, .from_orm)"
+
+  [[linters.rules]]
+  id = "PYD002"
+  severity = "warning"
+  summary = "Secret/API-key/token field typed as plain str instead of SecretStr"
+
+  [[linters.rules]]
+  id = "PYD003"
+  severity = "error"
+  summary = "Mutable literal default ([], {}) on BaseModel field"
+
+  [[linters.rules]]
+  id = "PYD004"
+  severity = "warning"
+  summary = "Pydantic BaseModel defined inside domain/service layer instead of dataclass"
+
+  [[linters.rules]]
+  id = "PYD005"
+  severity = "warning"
+  summary = "Unvalidated Any field in Pydantic schema"
+
+  [[linters.rules]]
+  id = "PYD006"
+  severity = "warning"
+  summary = "Custom __init__ override on BaseModel subclass (use @model_validator)"
+
+[[linters]]
+name = "deploy-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/deploy-lint"
+languages = ["dockerfile", "compose", "nginx", "github-actions", "shell"]
+gha_workflow = "yehey123/deploy-lint/.github/workflows/deploy-gate.yml@main"
+pre_commit_hooks = ["deploy-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Deployment & infra gate orchestrating shellcheck, actionlint, and Docker/Compose/Nginx/GHA/Shell policies."
+
+  [[linters.rules]]
+  id = "DKR001"
+  severity = "error"
+  summary = "Final Docker stage missing USER directive (runs as root)"
+
+  [[linters.rules]]
+  id = "DKR002"
+  severity = "error"
+  summary = "Database migration embedded in container CMD/ENTRYPOINT"
+
+  [[linters.rules]]
+  id = "DKR003"
+  severity = "error"
+  summary = "Deprecated npm ci --only=production or CMD [npm, start] swallowing SIGTERM"
+
+  [[linters.rules]]
+  id = "DKR004"
+  severity = "warning"
+  summary = "Floating base image tag or apt-get install without --no-install-recommends"
+
+  [[linters.rules]]
+  id = "DKR005"
+  severity = "warning"
+  summary = "Final Docker stage missing HEALTHCHECK"
+
+  [[linters.rules]]
+  id = "CMP001"
+  severity = "error"
+  summary = "Plaintext fallback default secret/password in Docker Compose env"
+
+  [[linters.rules]]
+  id = "CMP002"
+  severity = "warning"
+  summary = "Unpinned Docker Compose service image tag"
+
+  [[linters.rules]]
+  id = "NGX001"
+  severity = "error"
+  summary = "Nginx config missing server_tokens off;"
+
+  [[linters.rules]]
+  id = "NGX002"
+  severity = "warning"
+  summary = "Nginx config missing client_max_body_size (1 MB default)"
+
+  [[linters.rules]]
+  id = "NGX003"
+  severity = "warning"
+  summary = "Nginx config missing X-Content-Type-Options: nosniff"
+
+  [[linters.rules]]
+  id = "NGX004"
+  severity = "warning"
+  summary = "Nginx proxy_pass missing X-Forwarded-Proto header"
+
+  [[linters.rules]]
+  id = "GHA001"
+  severity = "error"
+  summary = "GitHub Actions workflow missing top-level permissions: declaration"
+
+  [[linters.rules]]
+  id = "GHA002"
+  severity = "error"
+  summary = "Untrusted github.event.* interpolation risking script injection"
+
+  [[linters.rules]]
+  id = "GHA003"
+  severity = "warning"
+  summary = "Third-party GitHub Action not pinned to a 40-char commit SHA"
+
+  [[linters.rules]]
+  id = "SH001"
+  severity = "error"
+  summary = "Shell script missing set -e / set -eu / set -euo pipefail"
+
+  [[linters.rules]]
+  id = "SH002"
+  severity = "warning"
+  summary = "mktemp used without trap ... EXIT cleanup handler"
+
+[[linters]]
+name = "ts-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/ts-lint"
+languages = ["typescript", "javascript", "nextjs", "react"]
+gha_workflow = "yehey123/ts-lint/.github/workflows/ts-gate.yml@main"
+pre_commit_hooks = ["ts-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "TypeScript / Next.js gate combining tsc, eslint, optional knip, and static XSS/secret/any checks."
+
+  [[linters.rules]]
+  id = "TS001"
+  severity = "error"
+  summary = "dangerouslySetInnerHTML or .innerHTML assignment (XSS hazard)"
+
+  [[linters.rules]]
+  id = "TS002"
+  severity = "error"
+  summary = "Bare @ts-ignore/@ts-nocheck or eslint-disable without -- reason"
+
+  [[linters.rules]]
+  id = "TS003"
+  severity = "error"
+  summary = "NEXT_PUBLIC_* secret/password/API-key exposed to client JS bundle"
+
+  [[linters.rules]]
+  id = "TS004"
+  severity = "warning"
+  summary = "Explicit any type escape in production code"
+
+  [[linters.rules]]
+  id = "TS005"
+  severity = "warning"
+  summary = "console.log() left in production code"
+
+  [[linters.rules]]
+  id = "TS006"
+  severity = "error"
+  summary = "Leftover merge or AI edit marker"
+
+[[linters]]
+name = "go-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/go-lint"
+languages = ["go", "sql"]
+gha_workflow = "yehey123/go-lint/.github/workflows/go-gate.yml@main"
+pre_commit_hooks = ["go-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Go quality gate enforcing go.md standards alongside go vet, golangci-lint, and govulncheck."
+
+  [[linters.rules]]
+  id = "GO001"
+  severity = "error"
+  summary = "fmt.Errorf wrapping error with %v instead of %w"
+
+  [[linters.rules]]
+  id = "GO002"
+  severity = "error"
+  summary = "Direct sentinel error == comparison instead of errors.Is"
+
+  [[linters.rules]]
+  id = "GO003"
+  severity = "error"
+  summary = "SQL .up.sql migration missing a non-empty .down.sql pair"
+
+  [[linters.rules]]
+  id = "GO004"
+  severity = "error"
+  summary = "Business/DB logic inside cmd/*/main.go entry point"
+
+  [[linters.rules]]
+  id = "GO005"
+  severity = "warning"
+  summary = "Mixing sqlc queries and hand-written raw SQL in the same file"
+
+  [[linters.rules]]
+  id = "GO006"
+  severity = "warning"
+  summary = "Goroutine using context.Background() instead of lifetime-scoped ctx"
+
+  [[linters.rules]]
+  id = "GO007"
+  severity = "warning"
+  summary = "Scattered http.Error() calls instead of centralized httpx.Error()"
+
+[[linters]]
+name = "flutter-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/flutter-lint"
+languages = ["dart", "flutter"]
+gha_workflow = "yehey123/flutter-lint/.github/workflows/flutter-gate.yml@main"
+pre_commit_hooks = ["flutter-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Flutter & Dart quality gate enforcing flutter.md standards alongside dart format and flutter analyze."
+
+  [[linters.rules]]
+  id = "FLT001"
+  severity = "error"
+  summary = "Unpinned production dependency (^, any, >=) in pubspec.yaml"
+
+  [[linters.rules]]
+  id = "FLT002"
+  severity = "error"
+  summary = "setState() called inside initState()"
+
+  [[linters.rules]]
+  id = "FLT003"
+  severity = "error"
+  summary = "Network call (http/Dio) inside Widget build()"
+
+  [[linters.rules]]
+  id = "FLT004"
+  severity = "error"
+  summary = "Controller/FocusNode allocated without matching .dispose()"
+
+  [[linters.rules]]
+  id = "FLT005"
+  severity = "warning"
+  summary = "Private Widget _build*() helper instead of StatelessWidget class"
+
+  [[linters.rules]]
+  id = "FLT006"
+  severity = "warning"
+  summary = "print() call in production Dart code"
+
+  [[linters.rules]]
+  id = "FLT007"
+  severity = "warning"
+  summary = "Bare // ignore: directive without -- reason"
+
+[[linters]]
+name = "comment-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/comment-lint"
+languages = ["python", "typescript", "javascript", "go", "dart", "shell", "dockerfile", "yaml", "nginx", "sql"]
+gha_workflow = "yehey123/comment-lint/.github/workflows/comment-gate.yml@main"
+pre_commit_hooks = ["comment-lint", "comment-lint-strip"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Language-agnostic lexer-backed comment linter and stripper blocking AI rationalizations and suppressions."
+
+  [[linters.rules]]
+  id = "CMT001"
+  severity = "error"
+  summary = "Inline comment present (preserves mandatory runtime/compiler directives)"
+
+  [[linters.rules]]
+  id = "CMT002"
+  severity = "error"
+  summary = "AI rationalization or deferral comment (intentionally, for now, workaround, TODO)"
+
+  [[linters.rules]]
+  id = "CMT003"
+  severity = "error"
+  summary = "Linter or typechecker suppression comment (noqa, type: ignore, eslint-disable, nolint)"

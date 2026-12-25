@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from lint_index.detect import detect_project_gates, sync_project_files
 from lint_index.generators import (
     generate_gha_workflow,
     generate_pre_commit_config,
@@ -13,6 +14,7 @@ from lint_index.generators import (
     scaffold_linter_repo,
 )
 from lint_index.registry import load_registry
+from lint_index.skill_sync import sync_skills
 
 
 def _default_registry_path() -> Path:
@@ -69,6 +71,60 @@ def _cmd_gen_ci(reg_path: Path, gates_csv: str, mode: str, out_dir: Path | None)
     return 0
 
 
+def _cmd_detect(reg_path: Path, project_dir: Path, include_comments: bool) -> int:
+    reg = load_registry(reg_path)
+    gates = detect_project_gates(project_dir, reg, include_comments=include_comments)
+    print(",".join(gates) if gates else "(no matching gates detected)")
+    return 0
+
+
+def _cmd_sync_project(
+    reg_path: Path,
+    project_dir: Path,
+    *,
+    mode: str,
+    include_comments: bool,
+    write_files: bool,
+) -> int:
+    reg = load_registry(reg_path)
+    gates, changed = sync_project_files(
+        project_dir,
+        reg,
+        mode=mode,
+        include_comments=include_comments,
+        write_files=write_files,
+    )
+    if not gates:
+        print("lint-index: no supported languages detected")
+        return 0
+    if not changed:
+        print(f"lint-index: up to date ({', '.join(gates)})")
+        return 0
+    if write_files:
+        joined = ", ".join(gates)
+        print(f"lint-index: synced quality-gates.yml & .pre-commit-config.yaml ({joined})")
+        return 0
+    print(f"lint-index: project gates out of sync; detected: {', '.join(gates)}")
+    return 1
+
+
+def _cmd_sync_skills(
+    sources: list[Path],
+    targets: list[Path],
+    *,
+    write_links: bool,
+) -> int:
+    issues, actions = sync_skills(sources, targets, write_links=write_links)
+    for act in actions:
+        print(f"[synced] {act}")
+    for iss in issues:
+        print(f"[ISSUE] {iss.skill_name} ({iss.path}): {iss.message}")
+    if not issues:
+        print("lint-index: all skills valid and synced")
+        return 0
+    return 1
+
+
 def _cmd_sync(reg_path: Path, projects_dir: Path | None) -> int:
     reg = load_registry(reg_path)
     readme_path = reg_path.parent / "README.md"
@@ -90,8 +146,7 @@ def _cmd_scaffold(reg_path: Path, name: str, languages_csv: str, dest: Path) -> 
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    """CLI main."""
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lint-index")
     parser.add_argument("--registry", type=Path, default=_default_registry_path())
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -105,6 +160,27 @@ def main(argv: list[str] | None = None) -> int:
     g_p.add_argument("--mode", choices=("diff", "all"), default="diff")
     g_p.add_argument("--out-dir", type=Path, default=None)
 
+    d_p = sub.add_parser("detect", help="Detect applicable quality gates for a project.")
+    d_p.add_argument("project", type=Path, nargs="?", default=Path.cwd())
+    d_p.add_argument("--with-comments", action="store_true")
+
+    sp_p = sub.add_parser(
+        "sync-project",
+        help="Check or sync a project's quality-gates.yml and .pre-commit-config.yaml.",
+    )
+    sp_p.add_argument("project", type=Path, nargs="?", default=Path.cwd())
+    sp_p.add_argument("--mode", choices=("diff", "all"), default="diff")
+    sp_p.add_argument("--with-comments", action="store_true")
+    sp_p.add_argument("--write", action="store_true")
+
+    sk_p = sub.add_parser(
+        "sync-skills",
+        help="Audit SKILL.md frontmatter and sync skill symlinks into AI agent directories.",
+    )
+    sk_p.add_argument("--source", type=Path, action="append", default=[])
+    sk_p.add_argument("--target", type=Path, action="append", default=[])
+    sk_p.add_argument("--write", action="store_true")
+
     sy_p = sub.add_parser("sync", help="Regenerate README.md from registry.toml.")
     sy_p.add_argument("--projects-dir", type=Path, default=None)
 
@@ -112,14 +188,32 @@ def main(argv: list[str] | None = None) -> int:
     sc_p.add_argument("name")
     sc_p.add_argument("--languages", required=True)
     sc_p.add_argument("--dest", type=Path, default=Path.cwd().parent)
+    return parser
 
-    args = parser.parse_args(argv)
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI main."""
+    args = _build_parser().parse_args(argv)
     if args.cmd == "list":
         return _cmd_list(args.registry)
     if args.cmd == "search":
         return _cmd_search(args.registry, args.query)
     if args.cmd == "gen-ci":
         return _cmd_gen_ci(args.registry, args.gates, args.mode, args.out_dir)
+    if args.cmd == "detect":
+        return _cmd_detect(args.registry, args.project, args.with_comments)
+    if args.cmd == "sync-project":
+        return _cmd_sync_project(
+            args.registry,
+            args.project,
+            mode=args.mode,
+            include_comments=args.with_comments,
+            write_files=args.write,
+        )
+    if args.cmd == "sync-skills":
+        sources = args.source or [Path.home() / "Documents/skills"]
+        targets = args.target or [Path.home() / ".agents/skills"]
+        return _cmd_sync_skills(sources, targets, write_links=args.write)
     if args.cmd == "sync":
         return _cmd_sync(args.registry, args.projects_dir)
     return _cmd_scaffold(args.registry, args.name, args.languages, args.dest)

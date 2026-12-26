@@ -468,6 +468,21 @@ summary = "Deterministic prompt, subagent delegation, and SKILL.md quality gate.
   summary = "Vague quality or performance verb without metric or anchor"
 
   [[linters.rules]]
+  id = "PRM006"
+  severity = "warning"
+  summary = "Major refactor/migration request missing constraints or non-goals"
+
+  [[linters.rules]]
+  id = "PRM007"
+  severity = "warning"
+  summary = "Bug-fix request missing repro or actual-vs-expected behavior"
+
+  [[linters.rules]]
+  id = "PRM008"
+  severity = "warning"
+  summary = "Destructive or irreversible action missing safety/target boundary"
+
+  [[linters.rules]]
   id = "SUB001"
   severity = "error"
   summary = "Subagent prompt too short or missing concrete anchor"

@@ -582,6 +582,11 @@ summary = "Git diff gate blocking debug leftovers, skipped/deleted tests, and si
   severity = "error"
   summary = "Running subfolder Python script importing src.* by file path instead of python3 -m"
 
+  [[linters.rules]]
+  id = "SHG007"
+  severity = "error"
+  summary = "Do not bypass git hooks with --no-verify or -n"
+
 [[linters]]
 name = "prose-lint"
 kind = "gate"

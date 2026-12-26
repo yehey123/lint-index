@@ -32,6 +32,7 @@ def test_registry_loads_all_eight_linters() -> None:
         "prompt-lint",
         "diff-guard",
         "prose-lint",
+        "lessons-lint",
     }
     assert len(reg.search("secret")) >= 3
 

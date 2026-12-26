@@ -503,6 +503,11 @@ summary = "Deterministic prompt, subagent delegation, and SKILL.md quality gate.
   summary = "Subagent prompt exceeds 6KB raw context dump limit"
 
   [[linters.rules]]
+  id = "SUB005"
+  severity = "error"
+  summary = "Subagent commit prompt missing email-free attribution rule or containing email in trailer"
+
+  [[linters.rules]]
   id = "SKL001"
   severity = "error"
   summary = "SKILL.md missing YAML frontmatter or required name/description"
@@ -521,6 +526,11 @@ summary = "Deterministic prompt, subagent delegation, and SKILL.md quality gate.
   id = "SKL004"
   severity = "error"
   summary = "Broken @import path or dangling symlink in skill directory"
+
+  [[linters.rules]]
+  id = "SKL005"
+  severity = "error"
+  summary = "Agent markdown frontmatter uses allowedTools instead of tools"
 
 [[linters]]
 name = "diff-guard"
@@ -546,6 +556,31 @@ summary = "Git diff gate blocking debug leftovers, skipped/deleted tests, and si
   id = "SLP005"
   severity = "error"
   summary = "Silent error-swallowing except/catch block added in diff"
+
+  [[linters.rules]]
+  id = "SHG001"
+  severity = "error"
+  summary = "brew install without HOMEBREW_NO_INSTALL_CLEANUP=1 and HOMEBREW_NO_AUTO_UPDATE=1"
+
+  [[linters.rules]]
+  id = "SHG002"
+  severity = "error"
+  summary = "BSD sed -i missing empty backup extension on macOS"
+
+  [[linters.rules]]
+  id = "SHG003"
+  severity = "error"
+  summary = "Shell loop redirecting 2>&1 directly into a data file"
+
+  [[linters.rules]]
+  id = "SHG004"
+  severity = "error"
+  summary = "git commit in worktree outside $HOME without PYENV_VERSION"
+
+  [[linters.rules]]
+  id = "SHG006"
+  severity = "error"
+  summary = "Running subfolder Python script importing src.* by file path instead of python3 -m"
 
 [[linters]]
 name = "prose-lint"
@@ -576,3 +611,39 @@ summary = "Technical prose gate blocking chatbot artifacts, smart quotes, headin
   id = "PRS004"
   severity = "error"
   summary = "Bold-label echo bullet repeating its own heading word"
+
+
+[[linters]]
+name = "lessons-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/lessons-lint"
+languages = ["markdown"]
+gha_workflow = "yehey123/lessons-lint/.github/workflows/lessons-gate.yml@main"
+pre_commit_hooks = ["lessons-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Deterministic linter, atomic ID allocator, and enforcement coverage tracker for cross-agent lessons.md."
+
+  [[linters.rules]]
+  id = "LSN001"
+  severity = "error"
+  summary = "Malformed lesson entry not matching - L-NNN [tag] ..."
+
+  [[linters.rules]]
+  id = "LSN002"
+  severity = "error"
+  summary = "Duplicate L-NNN lesson ID"
+
+  [[linters.rules]]
+  id = "LSN003"
+  severity = "error"
+  summary = "Broken lineage/merge pointer or merge cycle"
+
+  [[linters.rules]]
+  id = "LSN004"
+  severity = "error"
+  summary = "enforced:<id> does not match any known lint-index rule or hook"
+
+  [[linters.rules]]
+  id = "LSN005"
+  severity = "warning"
+  summary = "Active lesson missing enforced:<id> or manual:<reason> tag"

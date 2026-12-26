@@ -430,3 +430,134 @@ summary = "Language-agnostic lexer-backed comment linter and stripper blocking A
   id = "CMT003"
   severity = "error"
   summary = "Linter or typechecker suppression comment (noqa, type: ignore, eslint-disable, nolint)"
+
+
+[[linters]]
+name = "prompt-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/prompt-lint"
+languages = ["markdown", "prompt"]
+gha_workflow = "yehey123/prompt-lint/.github/workflows/prompt-gate.yml@main"
+pre_commit_hooks = ["prompt-lint-skills"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Deterministic prompt, subagent delegation, and SKILL.md quality gate."
+
+  [[linters.rules]]
+  id = "PRM001"
+  severity = "warning"
+  summary = "Unstructured multi-intent user ramble triggering read-back gate"
+
+  [[linters.rules]]
+  id = "PRM002"
+  severity = "warning"
+  summary = "Mutation request missing concrete file/symbol/URL anchor"
+
+  [[linters.rules]]
+  id = "PRM003"
+  severity = "warning"
+  summary = "Dangling deictic reference on fresh or post-compaction turn"
+
+  [[linters.rules]]
+  id = "PRM004"
+  severity = "warning"
+  summary = "Mutation request missing verification or done oracle"
+
+  [[linters.rules]]
+  id = "PRM005"
+  severity = "warning"
+  summary = "Vague quality or performance verb without metric or anchor"
+
+  [[linters.rules]]
+  id = "SUB001"
+  severity = "error"
+  summary = "Subagent prompt too short or missing concrete anchor"
+
+  [[linters.rules]]
+  id = "SUB002"
+  severity = "error"
+  summary = "Read/research subagent prompt missing explicit return contract"
+
+  [[linters.rules]]
+  id = "SUB003"
+  severity = "error"
+  summary = "Write/implementer subagent prompt missing verification command"
+
+  [[linters.rules]]
+  id = "SUB004"
+  severity = "error"
+  summary = "Subagent prompt exceeds 6KB raw context dump limit"
+
+  [[linters.rules]]
+  id = "SKL001"
+  severity = "error"
+  summary = "SKILL.md missing YAML frontmatter or required name/description"
+
+  [[linters.rules]]
+  id = "SKL002"
+  severity = "error"
+  summary = "SKILL.md frontmatter description exceeds 160-char catalog budget"
+
+  [[linters.rules]]
+  id = "SKL003"
+  severity = "warning"
+  summary = "SKILL.md exceeds 4KB without references/ split"
+
+  [[linters.rules]]
+  id = "SKL004"
+  severity = "error"
+  summary = "Broken @import path or dangling symlink in skill directory"
+
+[[linters]]
+name = "diff-guard"
+kind = "gate"
+repo = "https://github.com/yehey123/diff-guard"
+languages = ["python", "typescript", "javascript", "go", "rust"]
+gha_workflow = "yehey123/diff-guard/.github/workflows/diff-guard.yml@main"
+pre_commit_hooks = ["diff-guard-check"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Git diff gate blocking debug leftovers, skipped/deleted tests, and silent error swallowing."
+
+  [[linters.rules]]
+  id = "SLP003"
+  severity = "error"
+  summary = "Debug leftover (breakpoint, debugger, stray print/console.log) added in diff"
+
+  [[linters.rules]]
+  id = "SLP004"
+  severity = "error"
+  summary = "Test skipped or assertion deleted without replacement in diff"
+
+  [[linters.rules]]
+  id = "SLP005"
+  severity = "error"
+  summary = "Silent error-swallowing except/catch block added in diff"
+
+[[linters]]
+name = "prose-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/prose-lint"
+languages = ["markdown", "rst", "asciidoc", "text"]
+gha_workflow = "yehey123/prose-lint/.github/workflows/prose-gate.yml@main"
+pre_commit_hooks = ["prose-lint", "prose-lint-fix"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Technical prose gate blocking chatbot artifacts, smart quotes, heading emojis, and echo bullets."
+
+  [[linters.rules]]
+  id = "PRS001"
+  severity = "error"
+  summary = "Chatbot artifact phrase in technical documentation"
+
+  [[linters.rules]]
+  id = "PRS002"
+  severity = "error"
+  summary = "Curly or smart quotes outside code spans"
+
+  [[linters.rules]]
+  id = "PRS003"
+  severity = "error"
+  summary = "Decorative emoji in Markdown heading"
+
+  [[linters.rules]]
+  id = "PRS004"
+  severity = "error"
+  summary = "Bold-label echo bullet repeating its own heading word"

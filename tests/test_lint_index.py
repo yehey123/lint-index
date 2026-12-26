@@ -29,6 +29,9 @@ def test_registry_loads_all_eight_linters() -> None:
         "go-lint",
         "flutter-lint",
         "comment-lint",
+        "prompt-lint",
+        "diff-guard",
+        "prose-lint",
     }
     assert len(reg.search("secret")) >= 3
 

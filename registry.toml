@@ -779,6 +779,16 @@ summary = "Web design, colour, typography, accessibility, SEO, and dist asset bu
   summary = "Element height exceeds 125vh/dvh"
 
   [[linters.rules]]
+  id = "LAY004"
+  severity = "error"
+  summary = "Mobile 390px overflow or unwrapped single-row rail flex"
+
+  [[linters.rules]]
+  id = "LAY005"
+  severity = "error"
+  summary = "Primary scroll-region document lacks bounded max-width (<= 1680px / 105rem)"
+
+  [[linters.rules]]
   id = "ICO001"
   severity = "error"
   summary = "UI <svg> must use viewBox=\"0 0 24 24\""

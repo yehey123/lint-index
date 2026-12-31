@@ -18,7 +18,7 @@ Central machine-readable index (`registry.toml`), CI/pre-commit generator, and r
 | [diff-guard](https://github.com/yehey123/diff-guard) | `gate` | python, typescript, javascript, go, rust | 9 | `yehey123/diff-guard/.github/workflows/diff-guard.yml@main` |
 | [prose-lint](https://github.com/yehey123/prose-lint) | `gate` | markdown, rst, asciidoc, text | 4 | `yehey123/prose-lint/.github/workflows/prose-gate.yml@main` |
 | [lessons-lint](https://github.com/yehey123/lessons-lint) | `gate` | markdown | 5 | `yehey123/lessons-lint/.github/workflows/lessons-gate.yml@main` |
-| [web-lint](https://github.com/yehey123/web-lint) | `core` | html, css, astro | 70 | `yehey123/web-lint/.github/workflows/web-gate.yml@main` |
+| [web-lint](https://github.com/yehey123/web-lint) | `core` | html, css, astro | 72 | `yehey123/web-lint/.github/workflows/web-gate.yml@main` |
 | [spec-lint](https://github.com/yehey123/spec-lint) | `gate` | markdown | 9 | `yehey123/spec-lint/.github/workflows/spec-gate.yml@main` |
 
 ## Rule Catalog
@@ -242,6 +242,8 @@ Web design, colour, typography, accessibility, SEO, and dist asset budget gate f
 | `LAY001` | `error` | [data-scroll-region='primary'] missing overflow-y: auto/scroll |
 | `LAY002` | `error` | Nested [data-scroll-region] inside another [data-scroll-region] |
 | `LAY003` | `error` | Element height exceeds 125vh/dvh |
+| `LAY004` | `error` | Mobile 390px overflow or unwrapped single-row rail flex |
+| `LAY005` | `error` | Primary scroll-region document lacks bounded max-width (<= 1680px / 105rem) |
 | `ICO001` | `error` | UI <svg> must use viewBox="0 0 24 24" |
 | `ICO002` | `error` | Stroke <svg> must use stroke-width="1.75" |
 | `ICO003` | `error` | Stroke <svg> must use stroke="currentColor" |

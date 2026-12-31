@@ -103,3 +103,10 @@ def load_registry(path: Path) -> Registry:
             )
         )
     return Registry(owner=owner, default_branch=branch, linters=tuple(entries))
+
+
+def _default_registry_path() -> Path:
+    cwd_reg = Path.cwd() / "registry.toml"
+    if cwd_reg.is_file():
+        return cwd_reg
+    return Path(__file__).resolve().parents[2] / "registry.toml"

@@ -1,68 +1,23 @@
-"""Health checks for local linter repos, registry, global hooks, and sibling gates."""
+"""Doctor check implementations DOC001 to DOC005."""
 
 from __future__ import annotations
 
-import json
-import re
 import subprocess
 import sys
-from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from lint_index.registry import LinterEntry, Registry
-
-HARDCODED_USER_RE = re.compile(r"/Users/[A-Za-z0-9._-]+/")
-
-POST_TOOL_USE_LINTERS = frozenset(
-    {
-        "prose-lint",
-        "diff-guard",
-        "web-lint",
-        "spec-lint",
-        "lessons-lint",
-        "py-lint",
-        "comment-lint",
-    }
+from lint_index.doctor.discovery import (
+    _has_claude_hook_support,
+    _read_text_safe,
+    _resolve_gha_workflow_path,
 )
-
-GLOBAL_PRE_COMMIT_LINTERS = frozenset(
-    {
-        "diff-guard",
-        "prose-lint",
-        "lessons-lint",
-        "prompt-lint",
-        "web-lint",
-        "spec-lint",
-        "py-lint",
-        "comment-lint",
-    }
+from lint_index.doctor.models import (
+    GLOBAL_PRE_COMMIT_LINTERS,
+    HARDCODED_USER_RE,
+    POST_TOOL_USE_LINTERS,
+    DoctorFinding,
 )
-
-
-@dataclass(frozen=True)
-class DoctorFinding:
-    """Single diagnostic finding emitted by lint-index doctor."""
-
-    linter: str
-    code: str
-    severity: str
-    message: str
-
-
-def _read_text_safe(path: Path) -> str | None:
-    if not path.is_file():
-        return None
-    return path.read_text(encoding="utf-8", errors="replace")
-
-
-def discover_linters(projects_dir: Path, registry: Registry) -> list[str]:
-    """Return sorted union of local linter dirs and registered linters."""
-    names = {item.name for item in registry.linters}
-    if projects_dir.is_dir():
-        for child in projects_dir.iterdir():
-            if child.is_dir() and (child.name.endswith("-lint") or child.name == "diff-guard"):
-                names.add(child.name)
-    return sorted(names)
+from lint_index.registry import LinterEntry
 
 
 def _check_doc001(
@@ -82,16 +37,6 @@ def _check_doc001(
     return findings
 
 
-def _has_claude_hook_support(repo_dir: Path) -> bool:
-    if (repo_dir / "hooks" / "claude").is_dir():
-        return True
-    for cli_path in repo_dir.glob("src/*/cli.py"):
-        text = _read_text_safe(cli_path) or ""
-        if "hook" in text:
-            return True
-    return False
-
-
 def _check_doc002_agy(name: str, repo_dir: Path) -> list[DoctorFinding]:
     agy_text = _read_text_safe(repo_dir / "hooks" / "agy" / "hooks.json")
     if agy_text is None:
@@ -106,14 +51,6 @@ def _check_doc002_agy(name: str, repo_dir: Path) -> list[DoctorFinding]:
             )
         ]
     return []
-
-
-def _resolve_gha_workflow_path(repo_dir: Path, gha_workflow: str) -> Path:
-    rel = gha_workflow.split("@", 1)[0]
-    if ".github/workflows/" in rel:
-        rel = ".github/workflows/" + rel.split(".github/workflows/", 1)[1]
-        return repo_dir / rel
-    return repo_dir / ".github" / "workflows" / rel
 
 
 def _check_doc002(name: str, repo_dir: Path, entry: LinterEntry) -> list[DoctorFinding]:
@@ -288,50 +225,3 @@ def _check_doc005(name: str, repo_dir: Path, projects_dir: Path) -> list[DoctorF
         if hit is not None:
             findings.append(hit)
     return findings
-
-
-def run_doctor(
-    registry: Registry,
-    *,
-    projects_dir: Path,
-    home_dir: Path,
-    homebox_dir: Path,
-    run_sibling_gates: bool = True,
-) -> list[DoctorFinding]:
-    """Run all DOC001-DOC005 checks and return deterministic findings."""
-    by_name = registry.by_name()
-    claude_text = _read_text_safe(home_dir / ".claude" / "settings.json") or ""
-    pi_text = _read_text_safe(home_dir / ".pi" / "agent" / "extensions" / "hooks.ts") or ""
-    pre_commit_text = _read_text_safe(home_dir / ".git-hooks" / "pre-commit") or ""
-    repos_raw = _read_text_safe(homebox_dir / "repos.txt") or ""
-    repos_lines = {
-        line.split()[0]
-        for line in repos_raw.splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    }
-
-    findings: list[DoctorFinding] = []
-    for name in discover_linters(projects_dir, registry):
-        repo_dir = projects_dir / name
-        entry = by_name.get(name)
-        findings.extend(_check_doc001(name, repo_dir, entry))
-        if entry is not None:
-            findings.extend(_check_doc002(name, repo_dir, entry))
-            findings.extend(
-                _check_doc003(name, entry, home_dir, claude_text, pi_text, pre_commit_text)
-            )
-        findings.extend(_check_doc004(name, repo_dir, repos_lines))
-        if run_sibling_gates:
-            findings.extend(_check_doc005(name, repo_dir, projects_dir))
-    return findings
-
-
-def format_findings(findings: list[DoctorFinding], fmt: str) -> str:
-    """Format doctor findings as text or json."""
-    if fmt == "json":
-        return json.dumps([asdict(f) for f in findings], indent=2)
-    if not findings:
-        return "lint-index doctor: all checks passed (0 findings)"
-    lines = [f"[{f.severity}] {f.code} {f.linter}: {f.message}" for f in findings]
-    lines.append(f"Total: {len(findings)} finding(s)")
-    return "\n".join(lines)

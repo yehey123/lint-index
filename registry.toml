@@ -545,7 +545,7 @@ summary = "Git diff gate blocking debug leftovers, skipped/deleted tests, and si
   [[linters.rules]]
   id = "SLP003"
   severity = "error"
-  summary = "Debug leftover (breakpoint, debugger, stray print/console.log) added in diff"
+  summary = "Leftover debug breakpoint statement or stray print/console.log added in diff"
 
   [[linters.rules]]
   id = "SLP004"
@@ -652,3 +652,418 @@ summary = "Deterministic linter, atomic ID allocator, and enforcement coverage t
   id = "LSN005"
   severity = "warning"
   summary = "Active lesson missing enforced:<id> or manual:<reason> tag"
+
+[[linters]]
+name = "web-lint"
+kind = "core"
+repo = "https://github.com/yehey123/web-lint"
+languages = ["html", "css", "astro"]
+gha_workflow = "yehey123/web-lint/.github/workflows/web-gate.yml@main"
+pre_commit_hooks = ["web-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Web design, colour, typography, accessibility, SEO, and dist asset budget gate for HTML, CSS, and Astro."
+
+  [[linters.rules]]
+  id = "CLR001"
+  severity = "error"
+  summary = "Theme mode uses more than 3 chromatic hue clusters"
+
+  [[linters.rules]]
+  id = "CLR002"
+  severity = "error"
+  summary = "Theme mode defines more than 6 chromatic tokens"
+
+  [[linters.rules]]
+  id = "CLR003"
+  severity = "error"
+  summary = "Colour token chroma exceeds 0.28"
+
+  [[linters.rules]]
+  id = "CLR004"
+  severity = "error"
+  summary = "Tinted neutrals span more than 90 degrees of hue"
+
+  [[linters.rules]]
+  id = "CLR005"
+  severity = "error"
+  summary = "Foreground/background contrast ratio below 4.50 in theme base"
+
+  [[linters.rules]]
+  id = "CLR006"
+  severity = "error"
+  summary = "Dark mode --bg lightness exceeds 0.22"
+
+  [[linters.rules]]
+  id = "CLR007"
+  severity = "error"
+  summary = "--cta-bg lacks >= 25deg hue or >= 0.15 lightness distinction"
+
+  [[linters.rules]]
+  id = "CLR008"
+  severity = "error"
+  summary = "Raw chromatic literal used instead of semantic CSS token"
+
+  [[linters.rules]]
+  id = "CLR009"
+  severity = "error"
+  summary = "Colour token declared in one theme base but missing in the other"
+
+  [[linters.rules]]
+  id = "CLR010"
+  severity = "error"
+  summary = "Neutral token chroma exceeds 0.015 in theme base"
+
+  [[linters.rules]]
+  id = "CLR011"
+  severity = "error"
+  summary = "Theme base missing matching color-scheme declaration"
+
+  [[linters.rules]]
+  id = "CLR012"
+  severity = "error"
+  summary = "CSS gradient() function disallowed"
+
+  [[linters.rules]]
+  id = "CTA001"
+  severity = "error"
+  summary = "--cta-bg lightness differs from --surface by less than 0.350"
+
+  [[linters.rules]]
+  id = "CTA002"
+  severity = "error"
+  summary = "var(--cta-bg) used outside primary CTA selector"
+
+  [[linters.rules]]
+  id = "CTA003"
+  severity = "error"
+  summary = "Multiple data-cta=\"primary\" elements in one document"
+
+  [[linters.rules]]
+  id = "SPC001"
+  severity = "error"
+  summary = "Spacing/sizing literal violates rhythm grid"
+
+  [[linters.rules]]
+  id = "SPC002"
+  severity = "error"
+  summary = "--space-default must be at least 2 x --space-tight"
+
+  [[linters.rules]]
+  id = "SPC003"
+  severity = "error"
+  summary = "Excessive distinct spacing values in layout"
+
+  [[linters.rules]]
+  id = "SPC004"
+  severity = "error"
+  summary = "Paragraph margin-bottom below minimum ratio to font-size"
+
+  [[linters.rules]]
+  id = "SPC005"
+  severity = "error"
+  summary = "Disallowed spacing unit or magic pixel value"
+
+  [[linters.rules]]
+  id = "LAY001"
+  severity = "error"
+  summary = "[data-scroll-region='primary'] missing overflow-y: auto/scroll"
+
+  [[linters.rules]]
+  id = "LAY002"
+  severity = "error"
+  summary = "Nested [data-scroll-region] inside another [data-scroll-region]"
+
+  [[linters.rules]]
+  id = "LAY003"
+  severity = "error"
+  summary = "Element height exceeds 125vh/dvh"
+
+  [[linters.rules]]
+  id = "ICO001"
+  severity = "error"
+  summary = "UI <svg> must use viewBox=\"0 0 24 24\""
+
+  [[linters.rules]]
+  id = "ICO002"
+  severity = "error"
+  summary = "Stroke <svg> must use stroke-width=\"1.75\""
+
+  [[linters.rules]]
+  id = "ICO003"
+  severity = "error"
+  summary = "Stroke <svg> must use stroke=\"currentColor\""
+
+  [[linters.rules]]
+  id = "ICO004"
+  severity = "error"
+  summary = "Icon-only interactive element missing accessible label"
+
+  [[linters.rules]]
+  id = "ICO005"
+  severity = "error"
+  summary = "Rail nav item missing data-tooltip, title, or aria-label"
+
+  [[linters.rules]]
+  id = "ICO006"
+  severity = "error"
+  summary = "Unicode emoji disallowed inside UI element"
+
+  [[linters.rules]]
+  id = "NAV001"
+  severity = "error"
+  summary = "Rail toggle requires a brand mark"
+
+  [[linters.rules]]
+  id = "NAV002"
+  severity = "error"
+  summary = "Rail toggle must declare aria-expanded=\"true|false\""
+
+  [[linters.rules]]
+  id = "NAV003"
+  severity = "error"
+  summary = "Primary <nav> missing aria-current=\"page\" or aria-selected=\"true\""
+
+  [[linters.rules]]
+  id = "NAV004"
+  severity = "error"
+  summary = "Primary CTA hit target dimension below 40px"
+
+  [[linters.rules]]
+  id = "TYP001"
+  severity = "error"
+  summary = "Prose max-width must be within 45ch..75ch"
+
+  [[linters.rules]]
+  id = "TYP002"
+  severity = "error"
+  summary = "Font-size below minimum readable threshold"
+
+  [[linters.rules]]
+  id = "TYP003"
+  severity = "error"
+  summary = "Heading hierarchy ratio violation (h2 vs body/h1)"
+
+  [[linters.rules]]
+  id = "TYP004"
+  severity = "error"
+  summary = "Heading/UI label text must not end with a period"
+
+  [[linters.rules]]
+  id = "TYP005"
+  severity = "error"
+  summary = "Dark-mode font-weight must be >= 400"
+
+  [[linters.rules]]
+  id = "TYP006"
+  severity = "error"
+  summary = "External Google Fonts disallowed in dist/.astro"
+
+  [[linters.rules]]
+  id = "FLW001"
+  severity = "error"
+  summary = "Document with <main> and <nav> requires [data-cta=\"primary\"]"
+
+  [[linters.rules]]
+  id = "FLW002"
+  severity = "error"
+  summary = "Panel/view needs shell CTA or local action control"
+
+  [[linters.rules]]
+  id = "FLW003"
+  severity = "error"
+  summary = "data-flow-next target id not found"
+
+  [[linters.rules]]
+  id = "FLW004"
+  severity = "error"
+  summary = "Primary mailto CTA must include subject="
+
+  [[linters.rules]]
+  id = "FLW005"
+  severity = "error"
+  summary = "Giscus script must use async or lazy loading"
+
+  [[linters.rules]]
+  id = "FLW006"
+  severity = "error"
+  summary = "Nav item data-priority is out of order"
+
+  [[linters.rules]]
+  id = "SEO001"
+  severity = "error"
+  summary = "Full document must have a non-empty <title>"
+
+  [[linters.rules]]
+  id = "SEO002"
+  severity = "error"
+  summary = "Dist HTML must include <meta name=\"description\">"
+
+  [[linters.rules]]
+  id = "SEO003"
+  severity = "error"
+  summary = "Dist HTML must include <link rel=\"canonical\">"
+
+  [[linters.rules]]
+  id = "SEO004"
+  severity = "error"
+  summary = "Dist HTML must include og:title and og:description"
+
+  [[linters.rules]]
+  id = "SEO005"
+  severity = "error"
+  summary = "Dist root must contain robots.txt and sitemap"
+
+  [[linters.rules]]
+  id = "SEO006"
+  severity = "error"
+  summary = "Invalid JSON-LD in <script type='application/ld+json'>"
+
+  [[linters.rules]]
+  id = "A11Y001"
+  severity = "error"
+  summary = "<html lang=\"...\"> is required"
+
+  [[linters.rules]]
+  id = "A11Y002"
+  severity = "error"
+  summary = "<h1> is required and heading levels must not skip"
+
+  [[linters.rules]]
+  id = "A11Y003"
+  severity = "error"
+  summary = "<img> must have an alt attribute"
+
+  [[linters.rules]]
+  id = "A11Y004"
+  severity = "error"
+  summary = "<main> landmark is required"
+
+  [[linters.rules]]
+  id = "A11Y005"
+  severity = "error"
+  summary = "Interactive element must have accessible text or label"
+
+  [[linters.rules]]
+  id = "SEC001"
+  severity = "error"
+  summary = "Forbidden CV or personal disclosure phrase"
+
+  [[linters.rules]]
+  id = "SEC002"
+  severity = "error"
+  summary = "tel: links are disallowed"
+
+  [[linters.rules]]
+  id = "SEC003"
+  severity = "error"
+  summary = "<a target=\"_blank\"> must include rel=\"noopener\""
+
+  [[linters.rules]]
+  id = "SLP101"
+  severity = "error"
+  summary = "Disallowed AI-slop cliche phrase"
+
+  [[linters.rules]]
+  id = "SLP102"
+  severity = "error"
+  summary = "Skill-bar or <progress> meter disallowed"
+
+  [[linters.rules]]
+  id = "SLP103"
+  severity = "error"
+  summary = "Unicode emoji disallowed in content element"
+
+  [[linters.rules]]
+  id = "SLP104"
+  severity = "error"
+  summary = "Lorem ipsum, TODO:, or TBD disallowed"
+
+  [[linters.rules]]
+  id = "SLP105"
+  severity = "error"
+  summary = "Placeholder social proof name disallowed"
+
+  [[linters.rules]]
+  id = "PRF001"
+  severity = "error"
+  summary = "Project card must contain <a> or data-demo"
+
+  [[linters.rules]]
+  id = "LNK001"
+  severity = "error"
+  summary = "In-page link target id not found"
+
+  [[linters.rules]]
+  id = "AST001"
+  severity = "error"
+  summary = "JS asset exceeds byte budget"
+
+  [[linters.rules]]
+  id = "AST002"
+  severity = "error"
+  summary = "CSS asset exceeds byte budget"
+
+  [[linters.rules]]
+  id = "AST003"
+  severity = "error"
+  summary = "Image asset exceeds byte budget"
+
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed ignore directive missing [RULE] or -- reason"
+
+[[linters]]
+name = "spec-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/spec-lint"
+languages = ["markdown"]
+gha_workflow = "yehey123/spec-lint/.github/workflows/spec-gate.yml@main"
+pre_commit_hooks = ["spec-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Requirements specification gate enforcing testable, unambiguous, and complete REQUIREMENTS.md."
+
+  [[linters.rules]]
+  id = "SPEC001"
+  severity = "error"
+  summary = "Missing required top-level section in REQUIREMENTS.md"
+
+  [[linters.rules]]
+  id = "SPEC002"
+  severity = "error"
+  summary = "No stable requirement IDs found"
+
+  [[linters.rules]]
+  id = "SPEC003"
+  severity = "error"
+  summary = "Ambiguous or untestable requirement statement"
+
+  [[linters.rules]]
+  id = "SPEC004"
+  severity = "error"
+  summary = "Requirement missing acceptance criteria"
+
+  [[linters.rules]]
+  id = "SPEC005"
+  severity = "error"
+  summary = "Unresolved placeholder (TODO/TBD/FIXME)"
+
+  [[linters.rules]]
+  id = "SPEC006"
+  severity = "error"
+  summary = "Unresolved decision log entry"
+
+  [[linters.rules]]
+  id = "SPEC007"
+  severity = "error"
+  summary = "Vague quantifier or subjective term without measurable bound"
+
+  [[linters.rules]]
+  id = "SPEC008"
+  severity = "error"
+  summary = "Missing REQUIREMENTS.md or empty specification"
+
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed inline suppression missing [RULE] or -- reason"

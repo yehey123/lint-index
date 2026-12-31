@@ -17,7 +17,7 @@ from lint_index.skill_sync import sync_skills
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "registry.toml"
 
 
-def test_registry_loads_all_eight_linters() -> None:
+def test_registry_loads_all_fourteen_linters() -> None:
     reg = load_registry(REGISTRY_PATH)
     names = {item.name for item in reg.linters}
     assert names == {
@@ -33,6 +33,8 @@ def test_registry_loads_all_eight_linters() -> None:
         "diff-guard",
         "prose-lint",
         "lessons-lint",
+        "web-lint",
+        "spec-lint",
     }
     assert len(reg.search("secret")) >= 3
 
@@ -64,17 +66,14 @@ def test_detect_and_sync_project_adds_and_removes_languages(tmp_path: Path) -> N
     assert gates == ["py-lint", "py-lint-acid", "py-lint-pydantic", "deploy-lint", "comment-lint"]
     assert changed is True
 
-    # Second run is idempotent
     _, changed2 = sync_project_files(tmp_path, reg, include_comments=True, write_files=False)
     assert changed2 is False
 
-    # Adding Go triggers drift detection and adds go-lint
     (tmp_path / "main.go").write_text("package main\n", encoding="utf-8")
     gates3, changed3 = sync_project_files(tmp_path, reg, include_comments=True, write_files=True)
     assert "go-lint" in gates3
     assert changed3 is True
 
-    # Removing Dockerfile drops deploy-lint
     (tmp_path / "Dockerfile").unlink()
     (tmp_path / ".github/workflows/quality-gates.yml").unlink()
     assert "deploy-lint" not in detect_project_gates(tmp_path, reg)

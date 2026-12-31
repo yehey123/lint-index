@@ -63,6 +63,40 @@ def _is_deploy_artifact(path: Path) -> bool:
     )
 
 
+_SUFFIX_LANG: dict[str, str] = {
+    ".py": "py",
+    ".ts": "ts",
+    ".tsx": "ts",
+    ".jsx": "ts",
+    ".go": "go",
+    ".dart": "flutter",
+    ".html": "web",
+    ".css": "web",
+    ".astro": "web",
+}
+_NAME_LANG: dict[str, str] = {
+    "tsconfig.json": "ts",
+    "go.mod": "go",
+    "pubspec.yaml": "flutter",
+    ".web-lint": "web",
+    ".spec-lint": "spec",
+    "requirements.md": "spec",
+}
+
+
+def _scan_languages(root: Path) -> set[str]:
+    langs: set[str] = set()
+    for p in root.rglob("*"):
+        if not p.is_file() or (set(p.parts) & _EXCLUDE):
+            continue
+        lang = _SUFFIX_LANG.get(p.suffix.lower()) or _NAME_LANG.get(p.name.lower())
+        if lang:
+            langs.add(lang)
+        if _is_deploy_artifact(p):
+            langs.add("deploy")
+    return langs
+
+
 def detect_project_gates(
     repo_root: Path,
     reg: Registry,
@@ -71,32 +105,11 @@ def detect_project_gates(
 ) -> list[str]:
     """Scan *repo_root* and return ordered registry gate names matching present languages."""
     root = repo_root.resolve()
-    has_py = False
-    has_ts = False
-    has_go = False
-    has_flutter = False
-    has_deploy = False
-
-    for p in root.rglob("*"):
-        if not p.is_file() or (set(p.parts) & _EXCLUDE):
-            continue
-        suffix = p.suffix.lower()
-        name = p.name.lower()
-        if suffix == ".py":
-            has_py = True
-        elif suffix in {".ts", ".tsx", ".jsx"} or name == "tsconfig.json":
-            has_ts = True
-        elif suffix == ".go" or name == "go.mod":
-            has_go = True
-        elif suffix == ".dart" or name == "pubspec.yaml":
-            has_flutter = True
-        if _is_deploy_artifact(p):
-            has_deploy = True
-
+    langs = _scan_languages(root)
     detected: list[str] = []
     available = reg.by_name()
 
-    if has_py and "py-lint" in available:
+    if "py" in langs and "py-lint" in available:
         detected.append("py-lint")
         dep_text = _read_dep_manifests(root)
         if "py-lint-acid" in available and _ACID_DEPS_RE.search(dep_text):
@@ -104,17 +117,18 @@ def detect_project_gates(
         if "py-lint-pydantic" in available and _PYDANTIC_DEPS_RE.search(dep_text):
             detected.append("py-lint-pydantic")
 
-    if has_ts and "ts-lint" in available:
-        detected.append("ts-lint")
-    if has_go and "go-lint" in available:
-        detected.append("go-lint")
-    if has_flutter and "flutter-lint" in available:
-        detected.append("flutter-lint")
-    if has_deploy and "deploy-lint" in available:
-        detected.append("deploy-lint")
+    for lang, gate in (
+        ("ts", "ts-lint"),
+        ("go", "go-lint"),
+        ("flutter", "flutter-lint"),
+        ("deploy", "deploy-lint"),
+        ("web", "web-lint"),
+        ("spec", "spec-lint"),
+    ):
+        if lang in langs and gate in available:
+            detected.append(gate)
     if include_comments and "comment-lint" in available:
         detected.append("comment-lint")
-
     return detected
 
 

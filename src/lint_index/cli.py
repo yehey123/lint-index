@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from lint_index.detect import detect_project_gates, sync_project_files
+from lint_index.doctor import format_findings, run_doctor
 from lint_index.generators import (
     generate_gha_workflow,
     generate_pre_commit_config,
@@ -146,6 +147,29 @@ def _cmd_scaffold(reg_path: Path, name: str, languages_csv: str, dest: Path) -> 
     return 0
 
 
+def _cmd_doctor(
+    reg_path: Path,
+    *,
+    projects_dir: Path | None,
+    home_dir: Path,
+    homebox_dir: Path | None,
+    fmt: str,
+    run_sibling_gates: bool,
+) -> int:
+    reg = load_registry(reg_path)
+    resolved_projects = projects_dir if projects_dir is not None else home_dir / "projects"
+    resolved_homebox = homebox_dir if homebox_dir is not None else home_dir / "homebox"
+    findings = run_doctor(
+        reg,
+        projects_dir=resolved_projects,
+        home_dir=home_dir,
+        homebox_dir=resolved_homebox,
+        run_sibling_gates=run_sibling_gates,
+    )
+    print(format_findings(findings, fmt))
+    return 1 if findings else 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lint-index")
     parser.add_argument("--registry", type=Path, default=_default_registry_path())
@@ -188,6 +212,13 @@ def _build_parser() -> argparse.ArgumentParser:
     sc_p.add_argument("name")
     sc_p.add_argument("--languages", required=True)
     sc_p.add_argument("--dest", type=Path, default=Path.cwd().parent)
+
+    doc_p = sub.add_parser("doctor", help="Audit local linter repos, hooks, and sibling gates.")
+    doc_p.add_argument("--projects-dir", type=Path, default=None)
+    doc_p.add_argument("--home", type=Path, default=Path.home())
+    doc_p.add_argument("--homebox", type=Path, default=None)
+    doc_p.add_argument("--format", choices=("text", "json"), default="text")
+    doc_p.add_argument("--no-sibling-gates", action="store_true")
     return parser
 
 
@@ -216,6 +247,15 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_sync_skills(sources, targets, write_links=args.write)
     if args.cmd == "sync":
         return _cmd_sync(args.registry, args.projects_dir)
+    if args.cmd == "doctor":
+        return _cmd_doctor(
+            args.registry,
+            projects_dir=args.projects_dir,
+            home_dir=args.home,
+            homebox_dir=args.homebox,
+            fmt=args.format,
+            run_sibling_gates=not args.no_sibling_gates,
+        )
     return _cmd_scaffold(args.registry, args.name, args.languages, args.dest)
 
 

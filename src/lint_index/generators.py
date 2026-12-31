@@ -119,19 +119,15 @@ def generate_pre_commit_config(reg: Registry, gate_names: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def scaffold_linter_repo(
-    dest_dir: Path,
+def _scaffold_files(
+    repo_dir: Path,
     name: str,
-    languages: list[str],
-    *,
+    pkg: str,
+    gate_name: str,
+    langs_str: str,
     owner: str,
-) -> Path:
-    """Create a 4-surface standalone linter skeleton for a new language."""
-    repo_dir = dest_dir / name
-    pkg = name.replace("-", "_")
-    gate_name = name.removesuffix("-lint") + "-gate"
-    langs_str = ", ".join(languages)
-    files = {
+) -> dict[Path, str]:
+    return {
         repo_dir / "pyproject.toml": (
             '[build-system]\nrequires = ["setuptools>=68"]\n'
             'build-backend = "setuptools.build_meta"\n\n'
@@ -182,6 +178,20 @@ def scaffold_linter_repo(
         ),
         repo_dir / "README.md": f"# {name}\n\nQuality gate for {langs_str}.\n",
     }
+
+
+def scaffold_linter_repo(
+    dest_dir: Path,
+    name: str,
+    languages: list[str],
+    *,
+    owner: str,
+) -> Path:
+    """Create a 4-surface standalone linter skeleton for a new language."""
+    repo_dir = dest_dir / name
+    pkg = name.replace("-", "_")
+    gate_name = name.removesuffix("-lint") + "-gate"
+    files = _scaffold_files(repo_dir, name, pkg, gate_name, ", ".join(languages), owner)
     for path, content in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")

@@ -56,6 +56,38 @@ def discover_skill_dirs(source_roots: list[Path]) -> dict[str, Path]:
     return found
 
 
+def _sync_target_dir(
+    t_root: Path,
+    skills: dict[str, Path],
+    *,
+    write_links: bool,
+) -> tuple[list[SkillAuditIssue], list[str]]:
+    issues = [
+        SkillAuditIssue(entry.name, entry, f"Broken skill symlink -> {entry.readlink()}")
+        for entry in sorted(t_root.iterdir())
+        if entry.is_symlink() and not entry.exists()
+    ]
+    actions: list[str] = []
+    for name, src_dir in sorted(skills.items()):
+        link = t_root / name
+        if link.exists() or link.is_symlink():
+            if link.is_symlink() and link.resolve() != src_dir:
+                issues.append(
+                    SkillAuditIssue(
+                        name,
+                        link,
+                        f"Symlink points to {link.resolve()} instead of {src_dir}",
+                    )
+                )
+            continue
+        if write_links:
+            link.symlink_to(src_dir)
+            actions.append(f"linked {link} -> {src_dir}")
+        else:
+            issues.append(SkillAuditIssue(name, link, f"Skill `{name}` not linked into {t_root}"))
+    return issues, actions
+
+
 def sync_skills(
     source_roots: list[Path],
     target_dirs: list[Path],
@@ -74,33 +106,8 @@ def sync_skills(
         t_root = target_root.expanduser()
         if not t_root.exists():
             continue
-        issues.extend(
-            SkillAuditIssue(
-                entry.name,
-                entry,
-                f"Broken skill symlink -> {entry.readlink()}",
-            )
-            for entry in sorted(t_root.iterdir())
-            if entry.is_symlink() and not entry.exists()
-        )
-        for name, src_dir in sorted(skills.items()):
-            link = t_root / name
-            if link.exists() or link.is_symlink():
-                if link.is_symlink() and link.resolve() != src_dir:
-                    issues.append(
-                        SkillAuditIssue(
-                            name,
-                            link,
-                            f"Symlink points to {link.resolve()} instead of {src_dir}",
-                        )
-                    )
-                continue
-            if write_links:
-                link.symlink_to(src_dir)
-                actions.append(f"linked {link} -> {src_dir}")
-            else:
-                issues.append(
-                    SkillAuditIssue(name, link, f"Skill `{name}` not linked into {t_root}")
-                )
+        t_issues, t_actions = _sync_target_dir(t_root, skills, write_links=write_links)
+        issues.extend(t_issues)
+        actions.extend(t_actions)
 
     return issues, actions

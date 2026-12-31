@@ -726,7 +726,7 @@ summary = "Web design, colour, typography, accessibility, SEO, and dist asset bu
   [[linters.rules]]
   id = "CLR013"
   severity = "error"
-  summary = "Pass state styled with chromatic green/status token or high-chroma color"
+  summary = "Status row/badge styled with chromatic background fill (text-only status color allowed)"
 
   [[linters.rules]]
   id = "CTA001"

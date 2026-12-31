@@ -18,7 +18,7 @@ Central machine-readable index (`registry.toml`), CI/pre-commit generator, and r
 | [diff-guard](https://github.com/yehey123/diff-guard) | `gate` | python, typescript, javascript, go, rust | 9 | `yehey123/diff-guard/.github/workflows/diff-guard.yml@main` |
 | [prose-lint](https://github.com/yehey123/prose-lint) | `gate` | markdown, rst, asciidoc, text | 4 | `yehey123/prose-lint/.github/workflows/prose-gate.yml@main` |
 | [lessons-lint](https://github.com/yehey123/lessons-lint) | `gate` | markdown | 5 | `yehey123/lessons-lint/.github/workflows/lessons-gate.yml@main` |
-| [web-lint](https://github.com/yehey123/web-lint) | `core` | html, css, astro | 72 | `yehey123/web-lint/.github/workflows/web-gate.yml@main` |
+| [web-lint](https://github.com/yehey123/web-lint) | `core` | html, css, astro | 75 | `yehey123/web-lint/.github/workflows/web-gate.yml@main` |
 | [spec-lint](https://github.com/yehey123/spec-lint) | `gate` | markdown | 9 | `yehey123/spec-lint/.github/workflows/spec-gate.yml@main` |
 
 ## Rule Catalog
@@ -231,6 +231,7 @@ Web design, colour, typography, accessibility, SEO, and dist asset budget gate f
 | `CLR010` | `error` | Neutral token chroma exceeds 0.015 in theme base |
 | `CLR011` | `error` | Theme base missing matching color-scheme declaration |
 | `CLR012` | `error` | CSS gradient() function disallowed |
+| `CLR013` | `error` | Pass state styled with chromatic green/status token or high-chroma color |
 | `CTA001` | `error` | --cta-bg lightness differs from --surface by less than 0.350 |
 | `CTA002` | `error` | var(--cta-bg) used outside primary CTA selector |
 | `CTA003` | `error` | Multiple data-cta="primary" elements in one document |
@@ -254,6 +255,7 @@ Web design, colour, typography, accessibility, SEO, and dist asset budget gate f
 | `NAV002` | `error` | Rail toggle must declare aria-expanded="true|false" |
 | `NAV003` | `error` | Primary <nav> missing aria-current="page" or aria-selected="true" |
 | `NAV004` | `error` | Primary CTA hit target dimension below 40px |
+| `NAV005` | `error` | Redundant view-label echo inside <main> duplicating active <nav> label |
 | `TYP001` | `error` | Prose max-width must be within 45ch..75ch |
 | `TYP002` | `error` | Font-size below minimum readable threshold |
 | `TYP003` | `error` | Heading hierarchy ratio violation (h2 vs body/h1) |
@@ -287,6 +289,7 @@ Web design, colour, typography, accessibility, SEO, and dist asset budget gate f
 | `SLP105` | `error` | Placeholder social proof name disallowed |
 | `PRF001` | `error` | Project card must contain <a> or data-demo |
 | `LNK001` | `error` | In-page link target id not found |
+| `LNK002` | `error` | Bare unlinked URL in visible text or URL link overriding color to neutral --ink/white |
 | `AST001` | `error` | JS asset exceeds byte budget |
 | `AST002` | `error` | CSS asset exceeds byte budget |
 | `AST003` | `error` | Image asset exceeds byte budget |

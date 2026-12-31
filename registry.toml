@@ -724,6 +724,11 @@ summary = "Web design, colour, typography, accessibility, SEO, and dist asset bu
   summary = "CSS gradient() function disallowed"
 
   [[linters.rules]]
+  id = "CLR013"
+  severity = "error"
+  summary = "Pass state styled with chromatic green/status token or high-chroma color"
+
+  [[linters.rules]]
   id = "CTA001"
   severity = "error"
   summary = "--cta-bg lightness differs from --surface by less than 0.350"
@@ -837,6 +842,11 @@ summary = "Web design, colour, typography, accessibility, SEO, and dist asset bu
   id = "NAV004"
   severity = "error"
   summary = "Primary CTA hit target dimension below 40px"
+
+  [[linters.rules]]
+  id = "NAV005"
+  severity = "error"
+  summary = "Redundant view-label echo inside <main> duplicating active <nav> label"
 
   [[linters.rules]]
   id = "TYP001"
@@ -1002,6 +1012,11 @@ summary = "Web design, colour, typography, accessibility, SEO, and dist asset bu
   id = "LNK001"
   severity = "error"
   summary = "In-page link target id not found"
+
+  [[linters.rules]]
+  id = "LNK002"
+  severity = "error"
+  summary = "Bare unlinked URL in visible text or URL link overriding color to neutral --ink/white"
 
   [[linters.rules]]
   id = "AST001"

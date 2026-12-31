@@ -1,4 +1,4 @@
-"""CLI entry point for lint-index."""
+"""Argument parser and subcommand handlers for lint-index."""
 
 from __future__ import annotations
 
@@ -14,15 +14,60 @@ from lint_index.generators import (
     render_readme,
     scaffold_linter_repo,
 )
-from lint_index.registry import load_registry
+from lint_index.registry import _default_registry_path, load_registry
 from lint_index.skill_sync import sync_skills
 
 
-def _default_registry_path() -> Path:
-    cwd_reg = Path.cwd() / "registry.toml"
-    if cwd_reg.is_file():
-        return cwd_reg
-    return Path(__file__).resolve().parents[2] / "registry.toml"
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="lint-index")
+    parser.add_argument("--registry", type=Path, default=_default_registry_path())
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("list", help="List all indexed linters.")
+    s_p = sub.add_parser("search", help="Search linters and rules.")
+    s_p.add_argument("query")
+
+    g_p = sub.add_parser("gen-ci", help="Generate GHA workflow and pre-commit config.")
+    g_p.add_argument("--gates", required=True, help="Comma-separated linter names.")
+    g_p.add_argument("--mode", choices=("diff", "all"), default="diff")
+    g_p.add_argument("--out-dir", type=Path, default=None)
+
+    d_p = sub.add_parser("detect", help="Detect applicable quality gates for a project.")
+    d_p.add_argument("project", type=Path, nargs="?", default=Path.cwd())
+    d_p.add_argument("--with-comments", action="store_true")
+
+    sp_p = sub.add_parser(
+        "sync-project",
+        help="Check or sync a project's quality-gates.yml and .pre-commit-config.yaml.",
+    )
+    sp_p.add_argument("project", type=Path, nargs="?", default=Path.cwd())
+    sp_p.add_argument("--mode", choices=("diff", "all"), default="diff")
+    sp_p.add_argument("--with-comments", action="store_true")
+    sp_p.add_argument("--write", action="store_true")
+
+    sk_p = sub.add_parser(
+        "sync-skills",
+        help="Audit SKILL.md frontmatter and sync skill symlinks into AI agent directories.",
+    )
+    sk_p.add_argument("--source", type=Path, action="append", default=[])
+    sk_p.add_argument("--target", type=Path, action="append", default=[])
+    sk_p.add_argument("--write", action="store_true")
+
+    sy_p = sub.add_parser("sync", help="Regenerate README.md from registry.toml.")
+    sy_p.add_argument("--projects-dir", type=Path, default=None)
+
+    sc_p = sub.add_parser("scaffold", help="Scaffold a new 4-surface linter repo.")
+    sc_p.add_argument("name")
+    sc_p.add_argument("--languages", required=True)
+    sc_p.add_argument("--dest", type=Path, default=Path.cwd().parent)
+
+    doc_p = sub.add_parser("doctor", help="Audit local linter repos, hooks, and sibling gates.")
+    doc_p.add_argument("--projects-dir", type=Path, default=None)
+    doc_p.add_argument("--home", type=Path, default=Path.home())
+    doc_p.add_argument("--homebox", type=Path, default=None)
+    doc_p.add_argument("--format", choices=("text", "json"), default="text")
+    doc_p.add_argument("--no-sibling-gates", action="store_true")
+    return parser
 
 
 def _cmd_list(reg_path: Path) -> int:
@@ -168,96 +213,3 @@ def _cmd_doctor(
     )
     print(format_findings(findings, fmt))
     return 1 if findings else 0
-
-
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="lint-index")
-    parser.add_argument("--registry", type=Path, default=_default_registry_path())
-    sub = parser.add_subparsers(dest="cmd", required=True)
-
-    sub.add_parser("list", help="List all indexed linters.")
-    s_p = sub.add_parser("search", help="Search linters and rules.")
-    s_p.add_argument("query")
-
-    g_p = sub.add_parser("gen-ci", help="Generate GHA workflow and pre-commit config.")
-    g_p.add_argument("--gates", required=True, help="Comma-separated linter names.")
-    g_p.add_argument("--mode", choices=("diff", "all"), default="diff")
-    g_p.add_argument("--out-dir", type=Path, default=None)
-
-    d_p = sub.add_parser("detect", help="Detect applicable quality gates for a project.")
-    d_p.add_argument("project", type=Path, nargs="?", default=Path.cwd())
-    d_p.add_argument("--with-comments", action="store_true")
-
-    sp_p = sub.add_parser(
-        "sync-project",
-        help="Check or sync a project's quality-gates.yml and .pre-commit-config.yaml.",
-    )
-    sp_p.add_argument("project", type=Path, nargs="?", default=Path.cwd())
-    sp_p.add_argument("--mode", choices=("diff", "all"), default="diff")
-    sp_p.add_argument("--with-comments", action="store_true")
-    sp_p.add_argument("--write", action="store_true")
-
-    sk_p = sub.add_parser(
-        "sync-skills",
-        help="Audit SKILL.md frontmatter and sync skill symlinks into AI agent directories.",
-    )
-    sk_p.add_argument("--source", type=Path, action="append", default=[])
-    sk_p.add_argument("--target", type=Path, action="append", default=[])
-    sk_p.add_argument("--write", action="store_true")
-
-    sy_p = sub.add_parser("sync", help="Regenerate README.md from registry.toml.")
-    sy_p.add_argument("--projects-dir", type=Path, default=None)
-
-    sc_p = sub.add_parser("scaffold", help="Scaffold a new 4-surface linter repo.")
-    sc_p.add_argument("name")
-    sc_p.add_argument("--languages", required=True)
-    sc_p.add_argument("--dest", type=Path, default=Path.cwd().parent)
-
-    doc_p = sub.add_parser("doctor", help="Audit local linter repos, hooks, and sibling gates.")
-    doc_p.add_argument("--projects-dir", type=Path, default=None)
-    doc_p.add_argument("--home", type=Path, default=Path.home())
-    doc_p.add_argument("--homebox", type=Path, default=None)
-    doc_p.add_argument("--format", choices=("text", "json"), default="text")
-    doc_p.add_argument("--no-sibling-gates", action="store_true")
-    return parser
-
-
-def main(argv: list[str] | None = None) -> int:
-    """CLI main."""
-    args = _build_parser().parse_args(argv)
-    if args.cmd == "list":
-        return _cmd_list(args.registry)
-    if args.cmd == "search":
-        return _cmd_search(args.registry, args.query)
-    if args.cmd == "gen-ci":
-        return _cmd_gen_ci(args.registry, args.gates, args.mode, args.out_dir)
-    if args.cmd == "detect":
-        return _cmd_detect(args.registry, args.project, args.with_comments)
-    if args.cmd == "sync-project":
-        return _cmd_sync_project(
-            args.registry,
-            args.project,
-            mode=args.mode,
-            include_comments=args.with_comments,
-            write_files=args.write,
-        )
-    if args.cmd == "sync-skills":
-        sources = args.source or [Path.home() / "Documents/skills"]
-        targets = args.target or [Path.home() / ".agents/skills"]
-        return _cmd_sync_skills(sources, targets, write_links=args.write)
-    if args.cmd == "sync":
-        return _cmd_sync(args.registry, args.projects_dir)
-    if args.cmd == "doctor":
-        return _cmd_doctor(
-            args.registry,
-            projects_dir=args.projects_dir,
-            home_dir=args.home,
-            homebox_dir=args.homebox,
-            fmt=args.format,
-            run_sibling_gates=not args.no_sibling_gates,
-        )
-    return _cmd_scaffold(args.registry, args.name, args.languages, args.dest)
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

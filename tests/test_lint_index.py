@@ -17,7 +17,7 @@ from lint_index.skill_sync import sync_skills
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "registry.toml"
 
 
-def test_registry_loads_all_fourteen_linters() -> None:
+def test_registry_loads_all_fifteen_linters() -> None:
     reg = load_registry(REGISTRY_PATH)
     names = {item.name for item in reg.linters}
     assert names == {
@@ -35,6 +35,7 @@ def test_registry_loads_all_fourteen_linters() -> None:
         "lessons-lint",
         "web-lint",
         "spec-lint",
+        "evidence-lint",
     }
     assert len(reg.search("secret")) >= 3
 

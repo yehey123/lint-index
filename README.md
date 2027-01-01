@@ -20,6 +20,7 @@ Central machine-readable index (`registry.toml`), CI/pre-commit generator, and r
 | [lessons-lint](https://github.com/yehey123/lessons-lint) | `gate` | markdown | 5 | `yehey123/lessons-lint/.github/workflows/lessons-gate.yml@main` |
 | [web-lint](https://github.com/yehey123/web-lint) | `core` | html, css, astro | 75 | `yehey123/web-lint/.github/workflows/web-gate.yml@main` |
 | [spec-lint](https://github.com/yehey123/spec-lint) | `gate` | markdown | 9 | `yehey123/spec-lint/.github/workflows/spec-gate.yml@main` |
+| [evidence-lint](https://github.com/yehey123/evidence-lint) | `gate` | markdown | 5 | `yehey123/evidence-lint/.github/workflows/evidence-gate.yml@main` |
 
 ## Rule Catalog
 
@@ -231,7 +232,7 @@ Web design, colour, typography, accessibility, SEO, and dist asset budget gate f
 | `CLR010` | `error` | Neutral token chroma exceeds 0.015 in theme base |
 | `CLR011` | `error` | Theme base missing matching color-scheme declaration |
 | `CLR012` | `error` | CSS gradient() function disallowed |
-| `CLR013` | `error` | Pass state styled with chromatic green/status token or high-chroma color |
+| `CLR013` | `error` | Status row/badge styled with chromatic background fill (text-only status color allowed) |
 | `CTA001` | `error` | --cta-bg lightness differs from --surface by less than 0.350 |
 | `CTA002` | `error` | var(--cta-bg) used outside primary CTA selector |
 | `CTA003` | `error` | Multiple data-cta="primary" elements in one document |
@@ -309,6 +310,18 @@ Requirements specification gate enforcing testable, unambiguous, and complete RE
 | `SPEC006` | `error` | Unresolved decision log entry |
 | `SPEC007` | `error` | Vague quantifier or subjective term without measurable bound |
 | `SPEC008` | `error` | Missing REQUIREMENTS.md or empty specification |
+| `SUPP001` | `error` | Malformed inline suppression missing [RULE] or -- reason |
+
+### evidence-lint
+
+Evidence-based reporting gate enforcing verifiable claims, tool outputs, and no unverified assertions.
+
+| Rule | Default | Description |
+|---|---|---|
+| `EVID001` | `error` | Unverified completion or test claim without observed command output |
+| `EVID002` | `error` | Fabricated or extrapolated metric, count, or timing |
+| `EVID003` | `error` | Uncited file path or symbol name not observed in session |
+| `EVID004` | `error` | Missing or incomplete Gate Receipt on gated task completion |
 | `SUPP001` | `error` | Malformed inline suppression missing [RULE] or -- reason |
 
 ## CLI

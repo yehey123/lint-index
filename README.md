@@ -9,10 +9,10 @@ Central machine-readable index (`registry.toml`), CI/pre-commit generator, and r
 | [py-lint](https://github.com/yehey123/py-lint) | `core` | python | 14 | `yehey123/py-lint/.github/workflows/python-gate.yml@main` |
 | [py-lint-acid](https://github.com/yehey123/py-lint-acid) | `plugin` | python, sqlalchemy, alembic, fastapi, postgres, sqlite | 11 | plugin for `py-lint` |
 | [py-lint-pydantic](https://github.com/yehey123/py-lint-pydantic) | `plugin` | python, pydantic | 6 | plugin for `py-lint` |
-| [deploy-lint](https://github.com/yehey123/deploy-lint) | `gate` | dockerfile, compose, nginx, github-actions, shell | 16 | `yehey123/deploy-lint/.github/workflows/deploy-gate.yml@main` |
-| [ts-lint](https://github.com/yehey123/ts-lint) | `gate` | typescript, javascript, nextjs, react | 6 | `yehey123/ts-lint/.github/workflows/ts-gate.yml@main` |
-| [go-lint](https://github.com/yehey123/go-lint) | `gate` | go, sql | 7 | `yehey123/go-lint/.github/workflows/go-gate.yml@main` |
-| [flutter-lint](https://github.com/yehey123/flutter-lint) | `gate` | dart, flutter | 7 | `yehey123/flutter-lint/.github/workflows/flutter-gate.yml@main` |
+| [deploy-lint](https://github.com/yehey123/deploy-lint) | `gate` | dockerfile, compose, nginx, github-actions, shell | 19 | `yehey123/deploy-lint/.github/workflows/deploy-gate.yml@main` |
+| [ts-lint](https://github.com/yehey123/ts-lint) | `gate` | typescript, javascript, nextjs, react | 7 | `yehey123/ts-lint/.github/workflows/ts-gate.yml@main` |
+| [go-lint](https://github.com/yehey123/go-lint) | `gate` | go, sql | 8 | `yehey123/go-lint/.github/workflows/go-gate.yml@main` |
+| [flutter-lint](https://github.com/yehey123/flutter-lint) | `gate` | dart, flutter | 8 | `yehey123/flutter-lint/.github/workflows/flutter-gate.yml@main` |
 | [comment-lint](https://github.com/yehey123/comment-lint) | `gate` | python, typescript, javascript, go, dart, shell, dockerfile, yaml, nginx, sql | 3 | `yehey123/comment-lint/.github/workflows/comment-gate.yml@main` |
 | [prompt-lint](https://github.com/yehey123/prompt-lint) | `gate` | markdown, prompt | 18 | `yehey123/prompt-lint/.github/workflows/prompt-gate.yml@main` |
 | [diff-guard](https://github.com/yehey123/diff-guard) | `gate` | python, typescript, javascript, go, rust | 9 | `yehey123/diff-guard/.github/workflows/diff-guard.yml@main` |
@@ -96,8 +96,11 @@ Deployment & infra gate orchestrating shellcheck, actionlint, and Docker/Compose
 | `GHA001` | `error` | GitHub Actions workflow missing top-level permissions: declaration |
 | `GHA002` | `error` | Untrusted github.event.* interpolation risking script injection |
 | `GHA003` | `warning` | Third-party GitHub Action not pinned to a 40-char commit SHA |
+| `GHA006` | `error` | Reusable workflow job guards on github.event_name == 'workflow_call' instead of github.repository |
+| `GHA007` | `error` | Scalar "$ARGS" passed to CLI in workflow run step instead of Bash array "${ARGS[@]}" |
 | `SH001` | `error` | Shell script missing set -e / set -eu / set -euo pipefail |
 | `SH002` | `warning` | mktemp used without trap ... EXIT cleanup handler |
+| `SUPP001` | `error` | Malformed inline suppression missing [RULE] or -- reason |
 
 ### ts-lint
 
@@ -111,6 +114,7 @@ TypeScript / Next.js gate combining tsc, eslint, optional knip, and static XSS/s
 | `TS004` | `warning` | Explicit any type escape in production code |
 | `TS005` | `warning` | console.log() left in production code |
 | `TS006` | `error` | Leftover merge or AI edit marker |
+| `SUPP001` | `error` | Malformed inline suppression missing [RULE] or -- reason |
 
 ### go-lint
 
@@ -125,6 +129,7 @@ Go quality gate enforcing go.md standards alongside go vet, golangci-lint, and g
 | `GO005` | `warning` | Mixing sqlc queries and hand-written raw SQL in the same file |
 | `GO006` | `warning` | Goroutine using context.Background() instead of lifetime-scoped ctx |
 | `GO007` | `warning` | Scattered http.Error() calls instead of centralized httpx.Error() |
+| `SUPP001` | `error` | Malformed inline suppression missing [RULE] or -- reason |
 
 ### flutter-lint
 
@@ -139,6 +144,7 @@ Flutter & Dart quality gate enforcing flutter.md standards alongside dart format
 | `FLT005` | `warning` | Private Widget _build*() helper instead of StatelessWidget class |
 | `FLT006` | `warning` | print() call in production Dart code |
 | `FLT007` | `warning` | Bare // ignore: directive without -- reason |
+| `SUPP001` | `error` | Malformed inline suppression missing [RULE] or -- reason |
 
 ### comment-lint
 

@@ -267,6 +267,16 @@ summary = "Deployment & infra gate orchestrating shellcheck, actionlint, and Doc
   summary = "Third-party GitHub Action not pinned to a 40-char commit SHA"
 
   [[linters.rules]]
+  id = "GHA006"
+  severity = "error"
+  summary = "Reusable workflow job guards on github.event_name == 'workflow_call' instead of github.repository"
+
+  [[linters.rules]]
+  id = "GHA007"
+  severity = "error"
+  summary = "Scalar \"$ARGS\" passed to CLI in workflow run step instead of Bash array \"${ARGS[@]}\""
+
+  [[linters.rules]]
   id = "SH001"
   severity = "error"
   summary = "Shell script missing set -e / set -eu / set -euo pipefail"
@@ -275,6 +285,11 @@ summary = "Deployment & infra gate orchestrating shellcheck, actionlint, and Doc
   id = "SH002"
   severity = "warning"
   summary = "mktemp used without trap ... EXIT cleanup handler"
+
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed inline suppression missing [RULE] or -- reason"
 
 [[linters]]
 name = "ts-lint"
@@ -315,6 +330,11 @@ summary = "TypeScript / Next.js gate combining tsc, eslint, optional knip, and s
   id = "TS006"
   severity = "error"
   summary = "Leftover merge or AI edit marker"
+
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed inline suppression missing [RULE] or -- reason"
 
 [[linters]]
 name = "go-lint"
@@ -361,6 +381,11 @@ summary = "Go quality gate enforcing go.md standards alongside go vet, golangci-
   severity = "warning"
   summary = "Scattered http.Error() calls instead of centralized httpx.Error()"
 
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed inline suppression missing [RULE] or -- reason"
+
 [[linters]]
 name = "flutter-lint"
 kind = "gate"
@@ -405,6 +430,11 @@ summary = "Flutter & Dart quality gate enforcing flutter.md standards alongside 
   id = "FLT007"
   severity = "warning"
   summary = "Bare // ignore: directive without -- reason"
+
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed inline suppression missing [RULE] or -- reason"
 
 [[linters]]
 name = "comment-lint"

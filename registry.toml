@@ -1092,3 +1092,38 @@ summary = "Requirements specification gate enforcing testable, unambiguous, and 
   id = "SUPP001"
   severity = "error"
   summary = "Malformed inline suppression missing [RULE] or -- reason"
+
+[[linters]]
+name = "evidence-lint"
+kind = "gate"
+repo = "https://github.com/yehey123/evidence-lint"
+languages = ["markdown"]
+gha_workflow = "yehey123/evidence-lint/.github/workflows/evidence-gate.yml@main"
+pre_commit_hooks = ["evidence-lint"]
+surfaces = ["claude-hook", "agy-hook", "pre-commit", "gha"]
+summary = "Evidence-based reporting gate enforcing verifiable claims, tool outputs, and no unverified assertions."
+
+  [[linters.rules]]
+  id = "EVID001"
+  severity = "error"
+  summary = "Unverified completion or test claim without observed command output"
+
+  [[linters.rules]]
+  id = "EVID002"
+  severity = "error"
+  summary = "Fabricated or extrapolated metric, count, or timing"
+
+  [[linters.rules]]
+  id = "EVID003"
+  severity = "error"
+  summary = "Uncited file path or symbol name not observed in session"
+
+  [[linters.rules]]
+  id = "EVID004"
+  severity = "error"
+  summary = "Missing or incomplete Gate Receipt on gated task completion"
+
+  [[linters.rules]]
+  id = "SUPP001"
+  severity = "error"
+  summary = "Malformed inline suppression missing [RULE] or -- reason"

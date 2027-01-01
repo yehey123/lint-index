@@ -1,6 +1,6 @@
 ---
 name: lint-sync
-description: Auto-detect a repository's active programming languages/frameworks and sync its reusable quality-gate GitHub Actions and pre-commit hooks from yehey123/lint-index on git init or when languages are added/removed. Also audits and syncs SKILL.md directories across the AI suite.
+description: Auto-detect repo languages and sync quality-gate workflows and pre-commit hooks from lint-index; audit and sync SKILL.md directories.
 ---
 
 # Skill: lint-sync
